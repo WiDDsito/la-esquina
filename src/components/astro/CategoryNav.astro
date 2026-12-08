@@ -5,8 +5,9 @@ import Icon from './Icon.astro';
 <div class="category-bar" data-category-bar>
   <div class="wrap category-inner">
     <nav id="categories" aria-label="Categorías de la carta" class="category-nav">
-      {categories.map(({ id, name, short }, index) => (
-        <a href={`#${id}`} data-category-link={id} aria-current={index === 0 ? 'location' : undefined}>{short ?? name}</a>
+      <a href="#todo" data-category-link="todo" aria-current="location">Todo</a>
+      {categories.map(({ id, name, short }) => (
+        <a href={`#${id}`} data-category-link={id} aria-controls={id}>{short ?? name}</a>
       ))}
     </nav>
     <button class="category-next" type="button" data-category-next aria-label="Desplazar categorías" hidden>

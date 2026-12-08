@@ -15,10 +15,14 @@ const configurable = needsConfiguration(product);
     class:list={['product-add', configurable && 'product-customize']}
     type="button"
     data-product-id={product.id}
-    aria-label={`${configurable ? 'Personalizar' : 'Agregar'} ${orderName(product)}`}
+    aria-label={`${configurable ? 'Elegir opciones de' : 'Agregar'} ${orderName(product)}`}
     aria-haspopup={configurable ? 'dialog' : undefined}
     disabled
   >
-    <Icon name="plus" size={19} />
+    {configurable ? (
+      <><Icon name="sliders" size={17} /><span>Elegir</span></>
+    ) : (
+      <><span class="product-add-plus"><Icon name="plus" size={19} /></span><span class="product-add-check"><Icon name="check" size={19} /></span></>
+    )}
   </button>
 </li>

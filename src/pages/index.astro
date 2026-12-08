@@ -19,7 +19,7 @@ import { business } from '../data/business';
   <main>
     <HeroLocal />
     <div id="carta" aria-labelledby="menu-title">
-      <div class="wrap menu-intro">
+      <div class="wrap menu-intro" id="todo">
         <h2 id="menu-title">La carta</h2>
         <label class="menu-search">
           <Icon name="search" />
@@ -32,7 +32,7 @@ import { business } from '../data/business';
         <p class="sr-only" role="status" data-search-status></p>
         <div class="empty-results" data-empty-results hidden>
           <p>No encontramos platos con esa búsqueda.</p>
-          <button type="button" class="button button-outline" data-clear-search>Ver toda la carta</button>
+          <button type="button" class="button button-outline" data-clear-search>Limpiar búsqueda</button>
         </div>
         <noscript><p>Para hacer un pedido, <a href={business.whatsapp}>escríbenos por WhatsApp</a>.</p></noscript>
         {categories.map((category) => <MenuSection category={category} />)}

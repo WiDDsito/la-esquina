@@ -1,5 +1,5 @@
 ---
-import { categories, products } from '../../data/menu';
+import { categories, products, type CategoryId } from '../../data/menu';
 import ProductCard from './ProductCard.astro';
 import Icon from './Icon.astro';
 
@@ -7,12 +7,21 @@ interface Props { category: typeof categories[number] }
 const { category } = Astro.props;
 const entries = products.filter(({ categoryId }) => categoryId === category.id);
 const subgroups = [...new Set(entries.map(({ subgroup }) => subgroup))];
+const tones: Partial<Record<CategoryId, 'grill' | 'kitchen' | 'extras'>> = {
+  'parrillas-anticuchos': 'grill',
+  'caldos': 'kitchen',
+  'platos-carta': 'kitchen',
+  'bebidas': 'extras',
+  'adicionales': 'extras',
+};
+const tone = tones[category.id] ?? 'quick';
+const icon = { quick: 'drumstick', grill: 'flame', kitchen: 'soup', extras: 'cup' } as const;
 ---
-<section class="menu-section" id={category.id} aria-labelledby={`heading-${category.id}`} data-menu-section data-category-name={category.name}>
+<section class="menu-section" id={category.id} aria-labelledby={`heading-${category.id}`} data-menu-section data-category-name={category.name} data-block-tone={tone}>
   <div class="section-heading">
     <h3 id={`heading-${category.id}`}>{category.name}</h3>
     <span class="section-rule" aria-hidden="true"></span>
-    {category.id === 'broaster' && <span class="section-flame"><Icon name="flame" size={22} /></span>}
+    <span class="section-icon"><Icon name={icon[tone]} size={20} /></span>
   </div>
   {category.note && <p class="section-note">{category.note}</p>}
   {subgroups.map((subgroup) => (

@@ -4,22 +4,69 @@ import BrandMark from './BrandMark.astro';
 <button id="intro-splash" class="intro-splash" type="button" aria-label="Omitir introducción">
   <span class="intro-sign" aria-hidden="true">
     <svg class="intro-curve" viewBox="0 0 330 220" fill="none">
-      <defs>
-        <linearGradient id="intro-glow-gradient" x1="0" x2="0" y1="1" y2="0">
-          <stop stop-color="#E53935" />
-          <stop offset=".48" stop-color="#FA7D2C" />
-          <stop offset="1" stop-color="#FACC15" />
-        </linearGradient>
-        <filter id="intro-heat" x="-20%" y="-40%" width="140%" height="180%">
-          <feTurbulence type="fractalNoise" baseFrequency=".04 .08" numOctaves="2" seed="8" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="13" />
-        </filter>
-      </defs>
       <path d="M49 193C-10 178 15 137 28 105c12-29 30 0 43-5 14-6-16-25 1-42 13-12 27-27 38-25 16 3 23 31 36 31 15 0 9-19 27-17" pathLength="1" />
-      <text class="intro-heat-type" x="64" y="174" filter="url(#intro-heat)" fill="url(#intro-glow-gradient)">ESQUINA</text>
+    </svg>
+    <svg class="intro-fire" viewBox="0 0 300 140" preserveAspectRatio="none" fill="none">
+      <defs>
+        <linearGradient id="intro-fire-edge" x1="0" x2="0" y1="1" y2="0">
+          <stop stop-color="#7a1405" stop-opacity=".15" />
+          <stop offset=".24" stop-color="#ed370c" />
+          <stop offset=".7" stop-color="#ff671b" />
+          <stop offset="1" stop-color="#ffba3c" />
+        </linearGradient>
+        <linearGradient id="intro-fire-core" x1="0" x2="0" y1="1" y2="0">
+          <stop stop-color="#ef390d" stop-opacity=".18" />
+          <stop offset=".29" stop-color="#ff680b" />
+          <stop offset=".69" stop-color="#ffbd28" />
+          <stop offset="1" stop-color="#fff2a4" />
+        </linearGradient>
+      </defs>
+      <g class="intro-tongues intro-tongues-back" fill="url(#intro-fire-edge)">
+        <path d="M12 132C-6 107 23 84 14 54c19 8 26 24 20 42 14-8 29-35 25-58 23 35 1 83-22 93-9 4-16 5-25 1Z" />
+        <path d="M63 129c-20-33 24-54 17-91 15 9 19 22 14 37 20-15 24-38 21-68 29 29 2 61 9 78 18 18-8 47-32 48-12 1-23 0-29-4Z" />
+        <path d="M132 130c-22-29 15-42 12-76 17 8 15 25 21 30 9-19 12-39 4-65 34 18 16 58 23 74 16 27-30 49-60 37Z" />
+        <path d="M193 130c-11-34 32-50 24-87 16 9 14 21 13 37 12-15 22-32 18-55 29 22 1 55 10 73 9 19-23 43-65 32Z" />
+        <path d="M251 129c-7-20 19-40 11-66 17 8 16 16 17 26 13-9 9-35 17-41-1 23 17 61-4 77-12 8-29 9-41 4Z" />
+      </g>
+      <g class="intro-tongues intro-tongues-front" fill="url(#intro-fire-core)">
+        <path d="M15 130c-8-18 20-28 17-49 10 9 7 14 10 21 12-6 14-19 20-33 10 27-11 55-28 61-9 3-13 2-19 0Z" />
+        <path d="M66 131c-10-19 19-29 15-52 10 6 9 18 15 23 11-13 9-26 14-42 16 18 4 52-15 65-10 7-22 9-29 6Z" />
+        <path d="M123 131c-5-18 19-27 18-49 9 5 11 14 15 19 10-8 16-22 14-38 20 25 0 56-18 64-13 6-24 8-29 4Z" />
+        <path d="M176 129c-1-20 26-29 21-57 13 6 11 20 16 25 9-8 17-26 12-43 21 20 6 54-9 69-10 7-20 10-40 6Z" />
+        <path d="M232 129c-3-20 21-25 20-48 12 10 10 18 10 27 12-5 20-20 16-39 14 14 9 46-13 58-9 5-26 7-33 2Z" />
+      </g>
+      <g class="intro-embers" fill="#ffcd46">
+        <circle cx="16" cy="87" r="2.3" /><circle cx="43" cy="55" r="1.4" /><circle cx="69" cy="72" r="2" />
+        <circle cx="97" cy="55" r="1.6" /><circle cx="121" cy="79" r="2.5" /><circle cx="146" cy="49" r="1.4" />
+        <circle cx="173" cy="74" r="2.2" /><circle cx="201" cy="55" r="1.5" /><circle cx="224" cy="73" r="2.6" />
+        <circle cx="248" cy="52" r="1.7" /><circle cx="270" cy="79" r="2.2" /><circle cx="292" cy="61" r="1.5" />
+        <path d="m58 44 2-6 3 5-3 5Zm108 11 3-8 3 7-3 5Zm99-21 2-6 3 6-3 5Z" fill="#fff1a3" />
+      </g>
+    </svg>
+    <span class="intro-name"><span>LA</span><strong>ESQUINA</strong></span>
+    <svg class="intro-fire-wrap" viewBox="0 0 300 126" preserveAspectRatio="none" fill="none">
+      <defs>
+        <linearGradient id="intro-fire-wrap-gradient" x1="0" x2="0" y1="1" y2="0">
+          <stop stop-color="#e52b09" stop-opacity=".38" />
+          <stop offset=".36" stop-color="#ff6010" />
+          <stop offset=".68" stop-color="#ff9e19" />
+          <stop offset="1" stop-color="#fff2ad" />
+        </linearGradient>
+      </defs>
+      <g class="intro-wrap-flames" fill="url(#intro-fire-wrap-gradient)">
+        <path d="M14 122C-9 100 4 81 28 65c20-14 24-29 19-45 22 16 15 39-5 57-20 18-27 29-15 37 10 3 18-2 25-9-4 14-22 20-38 17Z" />
+        <path d="M55 122c-10-14 4-25 31-32 20-6 32-16 31-33 17 15 0 35-24 44-14 5-22 10-18 16 7 5 15 2 22 0-13 9-30 11-42 5Z" />
+        <path d="M115 122c-5-14 14-16 33-25 21-10 16-25 14-39 18 8 23 25 4 40-12 10-24 14-22 19 6 5 13 4 22 0-17 10-38 12-51 5Z" />
+        <path d="M178 120c17-17 35-9 47-24 7-9 4-19-8-30 24 3 33 18 21 34-8 11-31 14-29 21 3 4 8 4 12 3-15 5-31 4-43-4Z" />
+        <path d="M234 123c18-6 31-13 24-31-5-12-21-22-23-39-2-13 7-27 23-42-5 17-8 32 1 44 9 13 25 26 25 44 0 13-17 24-36 26-7 1-11 0-14-2Z" />
+      </g>
+      <g class="intro-wrap-streaks" stroke="#ffd778" stroke-width="2.2" stroke-linecap="round">
+        <path pathLength="1" d="M14 105c-9-19 11-27 26-40 8-7 13-15 15-23" />
+        <path pathLength="1" d="M68 114c9-10 29-11 43-24m47 14c10-6 16-14 17-23m52 25c12-6 14-16 9-25" />
+        <path pathLength="1" d="M269 109c12-17-2-35-13-47-9-11-11-22-9-32" />
+      </g>
     </svg>
     <BrandMark class="intro-mark" />
-    <span class="intro-name"><span>LA</span><strong>ESQUINA</strong></span>
     <span class="intro-subtitle">DEL BROASTER</span>
   </span>
 </button>
@@ -28,12 +75,22 @@ import BrandMark from './BrandMark.astro';
     const splash = document.getElementById('intro-splash');
     if (!document.documentElement.classList.contains('show-intro') || !splash) return;
     const dismiss = () => {
+      clearTimeout(timer);
+      document.removeEventListener('keydown', onKeyDown);
+      splash.removeEventListener('animationend', onAnimationEnd);
       document.documentElement.classList.remove('show-intro');
       if (document.activeElement === splash) document.querySelector('.header-brand')?.focus();
     };
+    function onKeyDown(event) {
+      if (event.key === 'Escape') dismiss();
+    }
+    function onAnimationEnd(event) {
+      if (event.target === splash && event.animationName === 'intro-out') dismiss();
+    }
+    const timer = setTimeout(dismiss, 4250);
     try { sessionStorage.setItem('esquina_intro_seen', '1'); } catch {}
-    splash.addEventListener('click', dismiss);
-    splash.addEventListener('keydown', (event) => { if (event.key === 'Escape') dismiss(); });
-    setTimeout(dismiss, 1450);
+    splash.addEventListener('click', dismiss, { once: true });
+    splash.addEventListener('animationend', onAnimationEnd);
+    document.addEventListener('keydown', onKeyDown);
   })();
 </script>

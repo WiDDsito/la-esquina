@@ -1,0 +1,31 @@
+---
+import '@fontsource/barlow-condensed/latin-700.css';
+import '@fontsource/barlow-condensed/latin-800.css';
+import '@fontsource-variable/dm-sans';
+import '../styles/site.css';
+import { business } from '../data/business';
+
+const description = 'Consulta la carta de La Esquina del Broaster en Bellavista y arma tu pedido por WhatsApp para delivery o recojo en local.';
+---
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0F0F12" />
+    <meta property="og:title" content={`Carta digital | ${business.name}`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href={`${import.meta.env.BASE_URL}flame.svg`} type="image/svg+xml" />
+    <title>Carta digital | {business.name}</title>
+    <script is:inline>
+      try {
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('esquina_intro_seen')) {
+          document.documentElement.classList.add('show-intro');
+        }
+      } catch {}
+    </script>
+  </head>
+  <body><slot /></body>
+</html>

@@ -1,0 +1,39 @@
+---
+import BrandMark from './BrandMark.astro';
+---
+<button id="intro-splash" class="intro-splash" type="button" aria-label="Omitir introducción">
+  <span class="intro-sign" aria-hidden="true">
+    <svg class="intro-curve" viewBox="0 0 330 220" fill="none">
+      <defs>
+        <linearGradient id="intro-glow-gradient" x1="0" x2="0" y1="1" y2="0">
+          <stop stop-color="#E53935" />
+          <stop offset=".48" stop-color="#FA7D2C" />
+          <stop offset="1" stop-color="#FACC15" />
+        </linearGradient>
+        <filter id="intro-heat" x="-20%" y="-40%" width="140%" height="180%">
+          <feTurbulence type="fractalNoise" baseFrequency=".04 .08" numOctaves="2" seed="8" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="13" />
+        </filter>
+      </defs>
+      <path d="M49 193C-10 178 15 137 28 105c12-29 30 0 43-5 14-6-16-25 1-42 13-12 27-27 38-25 16 3 23 31 36 31 15 0 9-19 27-17" pathLength="1" />
+      <text class="intro-heat-type" x="64" y="174" filter="url(#intro-heat)" fill="url(#intro-glow-gradient)">ESQUINA</text>
+    </svg>
+    <BrandMark class="intro-mark" />
+    <span class="intro-name"><span>LA</span><strong>ESQUINA</strong></span>
+    <span class="intro-subtitle">DEL BROASTER</span>
+  </span>
+</button>
+<script is:inline>
+  (() => {
+    const splash = document.getElementById('intro-splash');
+    if (!document.documentElement.classList.contains('show-intro') || !splash) return;
+    const dismiss = () => {
+      document.documentElement.classList.remove('show-intro');
+      if (document.activeElement === splash) document.querySelector('.header-brand')?.focus();
+    };
+    try { sessionStorage.setItem('esquina_intro_seen', '1'); } catch {}
+    splash.addEventListener('click', dismiss);
+    splash.addEventListener('keydown', (event) => { if (event.key === 'Escape') dismiss(); });
+    setTimeout(dismiss, 1450);
+  })();
+</script>

@@ -1,0 +1,25 @@
+---
+import { business } from '../../data/business';
+import Icon from './Icon.astro';
+---
+<section id="visitanos" class="wrap terrace" aria-labelledby="terrace-title">
+  <div class="terrace-inner">
+    <div>
+      <h2 id="terrace-title">Visítanos en la esquina</h2>
+      <p>Disfruta tu pedido en nuestra terraza, entre mesas altas de madera y sombrillas.</p>
+      <address><strong>{business.street}</strong><br />{business.neighborhood}</address>
+      <a class="button button-outline" href={business.maps} target="_blank" rel="noopener noreferrer">
+        Cómo llegar <Icon name="arrow" size={18} />
+      </a>
+    </div>
+    <svg viewBox="0 0 430 235" fill="none" class="terrace-drawing" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M39 216h355m-97 8h56M57 224h33" stroke="var(--accent-wood)" opacity=".4" stroke-width="2" />
+      <path d="M207 57 274 21l86 34m-15 3v121m-73-57v-26m-22 35 92-9 31 13-93 12zm30 16v56m93-68v47m-31-56v30m-91-25v51m-53-114c15-5 29-6 43-3 11-7 23-9 34-6 12-6 23-6 34-1 18-3 35-2 52 3" stroke="var(--accent-wood)" opacity=".53" stroke-width="2.3" />
+      <path d="M57 93C78 54 118 38 171 30c46 9 76 28 95 58-22-3-39 0-54 8-18-4-34-3-50 4-16-5-31-4-46 4-21-5-41-8-59-11Z" fill="#30201b" stroke="var(--accent-wood)" stroke-width="3" />
+      <path d="M116 104c2-31 20-53 55-74 22 21 36 42 41 66m-50 4 9-70m-9 71v44m-1 9v20" stroke="var(--accent-wood)" stroke-width="2.4" />
+      <path d="m85 162 97-16 56 18-92 19z" fill="#6f4029" stroke="#e5aa76" stroke-width="3" />
+      <path d="M85 163v50m61-30v33m92-52v48m-56-65v13m-81 29 22 6 32-8m66 0 24 7 26-7-22-7m-4 14v19m26-26v24m-212-19 26-7 21 7-27 8zm0 0v20m20-12v13m27-20v17" stroke="var(--accent-wood)" stroke-width="2.6" />
+      <path d="M45 45v14m-7-7h14m334 32v12m-6-6h12M222 32v8m-4-4h8" stroke="var(--accent-warm)" stroke-width="2.4" />
+    </svg>
+  </div>
+</section>

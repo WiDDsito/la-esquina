@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/astro/Header.astro';
+import HeroLocal from '../components/astro/HeroLocal.astro';
+import IntroSplash from '../components/astro/IntroSplash.astro';
+import CategoryNav from '../components/astro/CategoryNav.astro';
+import MenuSection from '../components/astro/MenuSection.astro';
+import TerraceShowcase from '../components/astro/TerraceShowcase.astro';
+import Footer from '../components/astro/Footer.astro';
+import Icon from '../components/astro/Icon.astro';
+import CartIsland from '../components/react/CartIsland';
+import { categories } from '../data/menu';
+import { business } from '../data/business';
+---
+<BaseLayout>
+  <IntroSplash />
+  <a class="skip-link" href="#carta">Saltar a la carta</a>
+  <Header />
+  <main>
+    <HeroLocal />
+    <div id="carta" aria-labelledby="menu-title">
+      <div class="wrap menu-intro">
+        <h2 id="menu-title">La carta</h2>
+        <label class="menu-search">
+          <Icon name="search" />
+          <span class="sr-only">Buscar en la carta</span>
+          <input data-menu-search type="search" placeholder="Busca un plato" autocomplete="off" disabled />
+        </label>
+      </div>
+      <CategoryNav />
+      <div class="wrap menu-catalog" data-menu-catalog>
+        <p class="sr-only" role="status" data-search-status></p>
+        <div class="empty-results" data-empty-results hidden>
+          <p>No encontramos platos con esa búsqueda.</p>
+          <button type="button" class="button button-outline" data-clear-search>Ver toda la carta</button>
+        </div>
+        <noscript><p>Para hacer un pedido, <a href={business.whatsapp}>escríbenos por WhatsApp</a>.</p></noscript>
+        {categories.map((category) => <MenuSection category={category} />)}
+        <p id="cart-feedback" class="sr-only" role="status"></p>
+      </div>
+    </div>
+    <TerraceShowcase />
+  </main>
+  <Footer />
+  <CartIsland client:load />
+</BaseLayout>
+<script>
+  import '../scripts/catalog';
+</script>

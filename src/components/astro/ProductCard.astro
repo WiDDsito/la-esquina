@@ -1,0 +1,24 @@
+---
+import { needsConfiguration, orderName, soles, type Product } from '../../data/menu';
+import Icon from './Icon.astro';
+interface Props { product: Product }
+const { product } = Astro.props;
+const configurable = needsConfiguration(product);
+---
+<li class="product-card" data-product-card data-search={`${orderName(product)} ${product.description ?? ''} ${product.subgroup ?? ''}`}>
+  <div class="product-copy">
+    <p class="product-name">{product.name}</p>
+    {product.description && <p class="product-description">{product.description}</p>}
+  </div>
+  <span class="product-price">{soles(product.price)}</span>
+  <button
+    class:list={['product-add', configurable && 'product-customize']}
+    type="button"
+    data-product-id={product.id}
+    aria-label={`${configurable ? 'Personalizar' : 'Agregar'} ${orderName(product)}`}
+    aria-haspopup={configurable ? 'dialog' : undefined}
+    disabled
+  >
+    <Icon name="plus" size={19} />
+  </button>
+</li>

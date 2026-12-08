@@ -1,0 +1,12 @@
+---
+import { business } from '../../data/business';
+import Icon from './Icon.astro';
+---
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div><strong>{business.name}</strong><p>{business.street} · Bellavista</p></div>
+    <a href={business.whatsapp} target="_blank" rel="noopener noreferrer">
+      <Icon name="message" size={18} /> {business.phone}
+    </a>
+  </div>
+</footer>

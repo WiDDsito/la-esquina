@@ -1,0 +1,16 @@
+---
+import Icon from './Icon.astro';
+import BrandMark from './BrandMark.astro';
+---
+<header class="site-header" id="inicio">
+  <div class="wrap site-header-inner">
+    <a class="header-brand" href="#inicio" aria-label="La Esquina del Broaster, inicio">
+      <BrandMark class="mini-mark" />
+      <span>La Esquina <small>del Broaster</small></span>
+    </a>
+    <nav aria-label="Navegación principal">
+      <a class="header-menu" href="#carta">La carta</a>
+      <a class="header-visit" href="#visitanos"><Icon name="pin" size={17} /> Visítanos</a>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,23 @@
+---
+import { business } from '../../data/business';
+import BrandMark from './BrandMark.astro';
+import Icon from './Icon.astro';
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero-inner">
+    <div class="hero-content">
+      <a class="hero-location" href={business.maps} target="_blank" rel="noopener noreferrer">
+        <Icon name="pin" size={16} /> {business.street}, Bellavista <Icon name="arrow" size={14} />
+      </a>
+      <h1 id="hero-title">La Esquina <span>del Broaster</span></h1>
+      <p>Pollo broaster, hamburguesas caseras y clásicos a la parrilla en Ciudad del Pescador.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="#carta">Ver la carta <Icon name="down" size={18} /></a>
+        <span class="hero-hours"><Icon name="clock" size={18} /> {business.hours}</span>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-art-frame"><BrandMark class="hero-mark" /></div>
+    </div>
+  </div>
+</section>

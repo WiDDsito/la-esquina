@@ -1,0 +1,26 @@
+---
+import { categories, products } from '../../data/menu';
+import ProductCard from './ProductCard.astro';
+import Icon from './Icon.astro';
+
+interface Props { category: typeof categories[number] }
+const { category } = Astro.props;
+const entries = products.filter(({ categoryId }) => categoryId === category.id);
+const subgroups = [...new Set(entries.map(({ subgroup }) => subgroup))];
+---
+<section class="menu-section" id={category.id} aria-labelledby={`heading-${category.id}`} data-menu-section data-category-name={category.name}>
+  <div class="section-heading">
+    <h3 id={`heading-${category.id}`}>{category.name}</h3>
+    <span class="section-rule" aria-hidden="true"></span>
+    {category.id === 'broaster' && <span class="section-flame"><Icon name="flame" size={22} /></span>}
+  </div>
+  {category.note && <p class="section-note">{category.note}</p>}
+  {subgroups.map((subgroup) => (
+    <div class="menu-group" data-menu-group>
+      {subgroup && <h4>{subgroup}</h4>}
+      <ul class="product-grid" role="list">
+        {entries.filter((entry) => entry.subgroup === subgroup).map((product) => <ProductCard product={product} />)}
+      </ul>
+    </div>
+  ))}
+</section>

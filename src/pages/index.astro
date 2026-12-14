@@ -9,7 +9,7 @@ import TerraceShowcase from '../components/astro/TerraceShowcase.astro';
 import Footer from '../components/astro/Footer.astro';
 import Icon from '../components/astro/Icon.astro';
 import CartIsland from '../components/react/CartIsland';
-import { categories } from '../data/menu';
+import { categories, menuGroups } from '../data/menu';
 import { business } from '../data/business';
 ---
 <BaseLayout>
@@ -23,8 +23,8 @@ import { business } from '../data/business';
         <h2 id="menu-title">La carta</h2>
         <label class="menu-search">
           <Icon name="search" />
-          <span class="sr-only">Buscar en la carta</span>
-          <input data-menu-search type="search" placeholder="Busca un plato" autocomplete="off" disabled />
+          <span class="sr-only">Buscar en ambas cartas</span>
+          <input data-menu-search type="search" placeholder="Busca en ambas cartas" autocomplete="off" disabled />
         </label>
       </div>
       <CategoryNav />
@@ -35,7 +35,12 @@ import { business } from '../data/business';
           <button type="button" class="button button-outline" data-clear-search>Limpiar búsqueda</button>
         </div>
         <noscript><p>Para hacer un pedido, <a href={business.whatsapp}>escríbenos por WhatsApp</a>.</p></noscript>
-        {categories.map((category) => <MenuSection category={category} />)}
+        {menuGroups.map(({ id, name }) => (
+          <section class="menu-line" id={id} aria-labelledby={`heading-${id}`} data-menu-line>
+            <h3 id={`heading-${id}`}>{name}</h3>
+            {categories.filter((category) => category.menuGroup === id).map((category) => <MenuSection category={category} />)}
+          </section>
+        ))}
         <p id="cart-feedback" class="sr-only" role="status"></p>
       </div>
     </div>

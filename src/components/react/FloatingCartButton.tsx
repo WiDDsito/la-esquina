@@ -2,8 +2,8 @@ import { useEffect, useRef, type MouseEventHandler } from 'react';
 import { ShoppingBag } from 'lucide-react';
 import { soles } from '../../data/menu';
 
-export function FloatingCartButton({ count, total, open, onClick }: {
-  count: number; total: number; open: boolean; onClick: MouseEventHandler<HTMLButtonElement>;
+export function FloatingCartButton({ count, total, hasQuotes, open, onClick }: {
+  count: number; total: number | null; hasQuotes: boolean; open: boolean; onClick: MouseEventHandler<HTMLButtonElement>;
 }) {
   const button = useRef<HTMLButtonElement>(null);
   const previousCount = useRef(count);
@@ -19,6 +19,9 @@ export function FloatingCartButton({ count, total, open, onClick }: {
     return () => pulse?.cancel();
   }, [count, open]);
 
+  const price = total === null ? 'Por consultar' : soles(total);
+  const summary = [total !== null ? price : '', hasQuotes ? 'productos por consultar' : ''].filter(Boolean).join(', ');
+
   return (
     <button
       ref={button}
@@ -26,13 +29,13 @@ export function FloatingCartButton({ count, total, open, onClick }: {
       type="button"
       aria-haspopup="dialog"
       aria-expanded={open}
-      aria-label={count === 0 ? 'Mi pedido' : `Mi pedido, ${count} ${count === 1 ? 'producto' : 'productos'}, ${soles(total)}`}
+      aria-label={count === 0 ? 'Mi pedido' : `Mi pedido, ${count} ${count === 1 ? 'producto' : 'productos'}${summary ? `, ${summary}` : ''}`}
       onClick={onClick}
     >
       <span className="floating-icon"><ShoppingBag size={19} aria-hidden="true" /></span>
       <span>Mi pedido</span>
       <span className="floating-count" aria-hidden="true">{count}</span>
-      {count > 0 && <span className="floating-total">{soles(total)}</span>}
+      {count > 0 && <span className="floating-total">{price}</span>}
     </button>
   );
 }

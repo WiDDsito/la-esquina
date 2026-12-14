@@ -1,20 +1,22 @@
 import { business } from '../data/business';
-import { orderName, productsById, soles } from '../data/menu';
-import type { CartItem, OrderMeta } from '../stores/cartStore';
+import { orderName, selectedOptionLabels, soles, type Product } from '../data/menu';
+import type { CartItem, OrderMeta, SelectedOption, SelectedOptions } from '../stores/cartStore';
 
-export function itemDetails(item: CartItem) {
-  const product = productsById.get(item.productId);
-  const options = (product?.optionGroups ?? []).flatMap((group) =>
-    group.choices.filter(({ id }) => item.selectedOptions[group.id]?.includes(id)).map(({ label }) => label),
-  );
-  const extras = item.additionals.flatMap((id) => {
-    const extra = productsById.get(id);
-    return extra ? [extra.name] : [];
-  });
-  return { options, extras };
+export function formatSelection({ label, priceDelta }: SelectedOption) {
+  if (priceDelta === 0) return label;
+  const sign = priceDelta > 0 ? '+' : '−';
+  return `${label} (${sign}${soles(Math.abs(priceDelta))})`;
 }
 
-export function makeWhatsAppUrl(items: CartItem[], meta: OrderMeta, total: number) {
+export function makePriceInquiryUrl(product: Product, quantity: number, selected: SelectedOptions, note: string) {
+  const options = selectedOptionLabels(product, selected);
+  const lines = [`¡Hola, ${business.name}! Quisiera consultar el precio de ${quantity} × ${orderName(product)}.`];
+  if (options.length) lines.push(`Opciones: ${options.join(', ')}`);
+  if (note.trim()) lines.push(`Nota: ${note.trim()}`);
+  return `${business.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+export function makeWhatsAppUrl(items: CartItem[], meta: OrderMeta, total: number | null) {
   const lines = [
     `¡Hola, ${business.name}! Quiero hacer un pedido.`, '',
     `Nombre: ${meta.customerName.trim()}`,
@@ -26,16 +28,21 @@ export function makeWhatsAppUrl(items: CartItem[], meta: OrderMeta, total: numbe
   }
   lines.push(`Pago: ${meta.paymentMethod === 'yape' ? 'Yape' : 'Efectivo'}`, '', 'Pedido:');
 
-  for (const item of items) {
-    const product = productsById.get(item.productId);
-    if (!product) continue;
-    const { options, extras } = itemDetails(item);
-    lines.push(`• ${item.quantity} × ${orderName(product)} — ${soles(item.unitPrice * item.quantity)}`);
-    if (options.length) lines.push(`  Opciones: ${options.join(', ')}`);
-    if (extras.length) lines.push(`  Adicionales: ${extras.join(', ')}`);
-    if (item.note) lines.push(`  Nota: ${item.note}`);
+  for (const [index, item] of items.entries()) {
+    const price = item.unitPrice === null ? 'Precio a consultar' : soles(item.unitPrice * item.quantity);
+    lines.push(`${index + 1}) ${item.quantity} × ${item.name} — ${price}`);
+    if (item.selections.length) lines.push(`   • ${item.selections.map(formatSelection).join(', ')}`);
+    if (item.note) lines.push(`   • Nota: ${item.note}`);
+    if (!item.selections.length && !item.note && item.unitPrice !== null) lines.push('   • Sin extras');
   }
-  lines.push('', `Total de productos: ${soles(total)}`);
+
+  const hasQuotes = items.some(({ unitPrice }) => unitPrice === null);
+  if (total !== null) {
+    const label = hasQuotes ? 'Subtotal referencial (sin productos por consultar)' : 'Total de productos';
+    lines.push('', `${label}: ${soles(total)}`);
+  } else if (hasQuotes) {
+    lines.push('', 'Por favor, confírmenme el precio de los productos por consultar.');
+  }
   if (meta.mode === 'delivery') lines.push('Por favor, confírmenme el costo del delivery.');
   return `${business.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
 }

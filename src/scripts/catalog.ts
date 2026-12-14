@@ -3,6 +3,8 @@ import { addToCart, initializeCart, openConfigurator } from '../stores/cartStore
 
 const catalog = document.querySelector<HTMLElement>('[data-menu-catalog]')!;
 const search = document.querySelector<HTMLInputElement>('[data-menu-search]')!;
+const bar = document.querySelector<HTMLElement>('[data-category-bar]')!;
+const lineLinks = [...bar.querySelectorAll<HTMLAnchorElement>('[data-menu-line-link]')];
 const nav = document.querySelector<HTMLElement>('#categories')!;
 const links = [...nav.querySelectorAll<HTMLAnchorElement>('[data-category-link]')];
 const next = document.querySelector<HTMLButtonElement>('[data-category-next]')!;
@@ -12,8 +14,10 @@ const emptyResults = catalog.querySelector<HTMLElement>('[data-empty-results]')!
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const all = 'todo';
 const normalize = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+const lines = [...catalog.querySelectorAll<HTMLElement>('[data-menu-line]')];
 const sections = [...catalog.querySelectorAll<HTMLElement>('[data-menu-section]')].map((element) => ({
   element,
+  line: element.closest<HTMLElement>('[data-menu-line]')!.id,
   groups: [...element.querySelectorAll<HTMLElement>('[data-menu-group]')].map((group) => ({
     element: group,
     cards: [...group.querySelectorAll<HTMLElement>('[data-product-card]')].map((card) => ({
@@ -22,16 +26,19 @@ const sections = [...catalog.querySelectorAll<HTMLElement>('[data-menu-section]'
     })),
   })),
 }));
-const defaultCategory = sections[0]?.element.id ?? all;
+const defaultLine = lines[0].id;
 
-function categoryFromHash() {
+function selectionFromHash() {
   const hash = window.location.hash.slice(1);
-  if (hash === 'todo') return all;
-  if (hash === 'carta') return defaultCategory;
-  return sections.find(({ element }) => element.id === hash)?.element.id;
+  const section = sections.find(({ element }) => element.id === hash);
+  if (section) return { line: section.line, category: section.element.id };
+  const line = lines.find(({ id }) => id === hash);
+  if (line || ['', 'todo', 'carta'].includes(hash)) {
+    return { line: line?.id ?? defaultLine, category: all };
+  }
 }
 
-let activeCategory = categoryFromHash() ?? defaultCategory;
+let selection = selectionFromHash() ?? { line: defaultLine, category: all };
 
 initializeCart();
 search.disabled = false;
@@ -93,11 +100,22 @@ function updateNext() {
   next.setAttribute('aria-label', atEnd ? 'Ver las categorías anteriores' : 'Ver más categorías');
 }
 
-function setActive(active: string) {
-  const current = links.find((link) => link.dataset.categoryLink === active);
-  if (!current || current.hasAttribute('aria-current')) return;
-  links.forEach((link) => link.removeAttribute('aria-current'));
-  current.setAttribute('aria-current', 'location');
+function updateNavigation(searching: boolean) {
+  for (const link of lineLinks) {
+    if (!searching && link.dataset.menuLineLink === selection.line) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+
+  for (const link of links) {
+    link.hidden = Boolean(link.dataset.line && link.dataset.line !== selection.line);
+    if (link.dataset.categoryLink === all) link.href = `#${selection.line}`;
+    if (!searching && link.dataset.categoryLink === selection.category) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+  updateNext();
+
+  const current = links.find((link) => link.hasAttribute('aria-current'));
+  if (!current) return;
 
   const left = current.offsetLeft;
   const right = left + current.offsetWidth;
@@ -111,8 +129,10 @@ function filterCatalog(replay = false) {
   const searching = terms.length > 0;
   let resultCount = 0;
 
+  const visibleLines = new Set<string>();
   for (const section of sections) {
-    const included = searching || activeCategory === all || activeCategory === section.element.id;
+    const included = searching || (section.line === selection.line &&
+      (selection.category === all || selection.category === section.element.id));
     let categoryCount = 0;
     for (const group of section.groups) {
       let groupCount = 0;
@@ -128,15 +148,18 @@ function filterCatalog(replay = false) {
       categoryCount += groupCount;
     }
     setVisibility(section.element, categoryCount > 0, replay);
+    if (categoryCount > 0) visibleLines.add(section.line);
     resultCount += categoryCount;
   }
+
+  for (const line of lines) line.hidden = !visibleLines.has(line.id);
 
   emptyResults.hidden = resultCount > 0;
   resultStatus.textContent = searching
     ? `${resultCount} ${resultCount === 1 ? 'plato encontrado' : 'platos encontrados'}`
     : '';
   // La búsqueda no cambia la categoría guardada. Al borrarla se vuelve a esa vista.
-  setActive(searching ? all : activeCategory);
+  updateNavigation(searching);
 }
 
 search.addEventListener('input', () => filterCatalog(search.value === ''));
@@ -146,25 +169,24 @@ catalog.querySelector('[data-clear-search]')?.addEventListener('click', () => {
   search.focus();
 });
 
-nav.addEventListener('click', (event) => {
+bar.addEventListener('click', (event) => {
   if (!(event.target instanceof Element) || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const link = event.target.closest<HTMLAnchorElement>('[data-category-link]');
-  if (!link?.dataset.categoryLink) return;
+  const link = event.target.closest<HTMLAnchorElement>('[data-category-link], [data-menu-line-link]');
+  if (!link) return;
   event.preventDefault();
 
-  const category = link.dataset.categoryLink;
-  const changed = category !== activeCategory || Boolean(search.value);
-  activeCategory = category;
-  search.value = '';
+  const changed = window.location.hash !== link.hash || Boolean(search.value);
   if (window.location.hash !== link.hash) history.pushState(null, '', link.hash);
+  selection = selectionFromHash() ?? selection;
+  search.value = '';
   filterCatalog(changed);
   document.getElementById(link.hash.slice(1))?.scrollIntoView({ behavior: 'instant', block: 'start' });
 });
 
 window.addEventListener('hashchange', () => {
-  const category = categoryFromHash() ?? (window.location.hash ? undefined : defaultCategory);
-  if (!category) return;
-  activeCategory = category;
+  const nextSelection = selectionFromHash();
+  if (!nextSelection) return;
+  selection = nextSelection;
   search.value = '';
   filterCatalog(true);
 });

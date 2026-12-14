@@ -3,6 +3,7 @@ import { needsConfiguration, orderName, soles, type Product } from '../../data/m
 import Icon from './Icon.astro';
 interface Props { product: Product }
 const { product } = Astro.props;
+const quote = product.price === null;
 const configurable = needsConfiguration(product);
 ---
 <li class="product-card" data-product-card data-search={`${orderName(product)} ${product.description ?? ''} ${product.subgroup ?? ''}`}>
@@ -10,17 +11,19 @@ const configurable = needsConfiguration(product);
     <p class="product-name">{product.name}</p>
     {product.description && <p class="product-description">{product.description}</p>}
   </div>
-  <span class="product-price">{soles(product.price)}</span>
+  {product.price === null
+    ? <span class="product-price product-quote">Consultar precio</span>
+    : <span class="product-price">{soles(product.price)}</span>}
   <button
     class:list={['product-add', configurable && 'product-customize']}
     type="button"
     data-product-id={product.id}
-    aria-label={`${configurable ? 'Elegir opciones de' : 'Agregar'} ${orderName(product)}`}
+    aria-label={`${quote ? 'Consultar precio de' : configurable ? 'Elegir opciones de' : 'Agregar'} ${orderName(product)}`}
     aria-haspopup={configurable ? 'dialog' : undefined}
     disabled
   >
     {configurable ? (
-      <><Icon name="sliders" size={17} /><span>Elegir</span></>
+      <><Icon name="sliders" size={17} /><span>{quote ? 'Consultar' : 'Elegir'}</span></>
     ) : (
       <><span class="product-add-plus"><Icon name="plus" size={19} /></span><span class="product-add-check"><Icon name="check" size={19} /></span></>
     )}

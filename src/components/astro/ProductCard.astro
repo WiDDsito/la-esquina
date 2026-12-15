@@ -12,7 +12,7 @@ const configurable = needsConfiguration(product);
     {product.description && <p class="product-description">{product.description}</p>}
   </div>
   {product.price === null
-    ? <span class="product-price product-quote">Consultar precio</span>
+    ? <span class="product-price product-quote">Precio a consultar</span>
     : <span class="product-price">{soles(product.price)}</span>}
   <button
     class:list={['product-add', configurable && 'product-customize']}

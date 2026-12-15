@@ -47,6 +47,7 @@ export const categories: { id: CategoryId; name: string; menuGroup: MenuGroupId;
   { id: 'pollo-parrilla', menuGroup: 'parrillas-y-cilindro', name: 'Pollo a la parrilla', note: grillNote },
   { id: 'parrillas-anticuchos', menuGroup: 'parrillas-y-cilindro', name: 'Carnes y anticuchos', note: grillNote },
   { id: 'cilindro', menuGroup: 'parrillas-y-cilindro', name: 'Cilindro' },
+  { id: 'adicionales-parrilla', menuGroup: 'parrillas-y-cilindro', name: 'Adicionales de parrilla' },
 ];
 
 function single(id: string, label: string, choices: Record<string, string>, required = false): ProductOptionGroup {
@@ -76,6 +77,12 @@ const sandwichOptions = [
 ];
 
 const lettuce = toggle('lechuga', 'Con lechuga');
+const enchiladaOptions = [
+  single('proteina', 'Elige 1 proteína', {
+    deshilachado: 'Pollo deshilachado', crispy: 'Pollo crispy', carne: 'Carne', chorizo: 'Chorizo',
+  }, true),
+  lettuce,
+];
 const cylinderSide = single('guarnicion', 'Guarnición', { arroz: 'Arroz', ensalada: 'Ensalada' });
 
 const categoryOptions: Partial<Record<CategoryId, ProductOptionGroup[]>> = {
@@ -94,12 +101,8 @@ const categoryOptions: Partial<Record<CategoryId, ProductOptionGroup[]>> = {
 };
 
 const productOptions: Record<string, ProductOptionGroup[]> = {
-  'enchiladas-especial': [
-    single('proteina', 'Proteína', {
-      carne: 'Carne', crispy: 'Crispy', chorizo: 'Chorizo', deshilachado: 'Deshilachado',
-    }, true),
-    lettuce,
-  ],
+  'enchiladas-clasica': enchiladaOptions,
+  'enchiladas-especial': enchiladaOptions,
   'parrillas-anticuchos-churrasco-de-pollo': [],
   'parrillas-anticuchos-filete-de-pollo-deshuesado': [],
   'parrillas-anticuchos-porcion-brocheta': [],
@@ -121,9 +124,7 @@ export const products: Product[] = categories.flatMap(({ id }) =>
 );
 
 export const productsById = new Map(products.map((product) => [product.id, product]));
-export const additionals = products.filter(
-  (product): product is Product & { price: number } => product.categoryId === 'adicionales' && product.price !== null,
-);
+export const additionals = products.filter((product) => product.categoryId === 'adicionales');
 
 export function selectedOptionLabels(product: Product, selected: Record<string, string[]>) {
   return (product.optionGroups ?? []).flatMap((group) =>

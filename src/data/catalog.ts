@@ -30,8 +30,8 @@ export const catalog = {
   ],
   "hamburguesas": [
     { id: "hamburguesas-clasica", name: "Clásica", price: 10.0, description: "Carne + ensalada + papas fritas" },
-    { id: "hamburguesas-royal", name: "Royal", price: 14.0, description: "Carne + ensalada + papas + huevos + queso" },
-    { id: "hamburguesas-cheese-burger", name: "Cheese Burger", price: 14.0, description: "Carne + queso + tocino + ensalada" },
+    { id: "hamburguesas-royal", name: "Royal", price: 15.0, description: "Carne + ensalada + papas + huevos + queso" },
+    { id: "hamburguesas-cheese-burger", name: "Cheese", price: 15.0, description: "Carne + queso + tocino + ensalada" },
     { id: "hamburguesas-especial", name: "Especial", price: 18.0, description: "Carne + ensalada + papas + huevos + jamón + queso + tocino" },
     { id: "hamburguesas-hawaiana", name: "Hawaiana", price: 18.0, description: "Carne + papas + ensalada + jamón + queso + piña" },
   ],
@@ -44,8 +44,8 @@ export const catalog = {
     { id: "sandwiches-especial", name: "Especial", price: 18.0, description: "Huevo, queso, jamón, tocino" },
   ],
   "enchiladas": [
-    { id: "enchiladas-clasica", name: "Clásica", price: 14.5, description: "Pollo deshilachado + doble queso" },
-    { id: "enchiladas-especial", name: "Especial", price: 18.0, description: "1 elemento (carne / crispy / chorizo / deshilachado) + huevo + jamón + queso + tocino" },
+    { id: "enchiladas-clasica", name: "Clásica", price: 15.5, description: "Incluye queso y 1 proteína a elección (pollo deshilachado, pollo crispy, carne o chorizo)." },
+    { id: "enchiladas-especial", name: "Especial", price: 18.0, description: "Incluye huevo, jamón, queso, tocino y 1 sola proteína a elección (carne, pollo crispy, chorizo o pollo deshilachado)." },
     { id: "enchiladas-a-lo-pobre", name: "A lo Pobre", price: 18.0, description: "Carne + plátano + huevo + queso" },
     { id: "enchiladas-mixta", name: "Mixta", price: 22.0, description: "Deshilachado + chorizo + queso + huevo + jamón" },
     { id: "enchiladas-la-esquina", name: "La Esquina", price: 25.0, description: "Carne + chorizo + pollo + huevo + jamón + queso + tocino" },
@@ -78,6 +78,8 @@ export const catalog = {
     { id: "parrillas-anticuchos-picana", name: "Picaña", price: 35 },
     { id: "parrillas-anticuchos-tomahawk", name: "Tomahawk", price: null },
     { id: "parrillas-anticuchos-porcion-de-anticuchos", name: "Anticucho (3 palos)", price: 20 },
+    { id: "parrillas-anticuchos-parrilla-para-2", name: "Parrilla para 2", price: 65.0, description: "Bife + 1/4 pollo al cilindro + 1 palo de anticucho + 1 chorizo + papas y ensalada (arroz opcional).", subgroup: "Parrillas para compartir" },
+    { id: "parrillas-anticuchos-parrilla-familiar", name: "Parrilla Familiar", price: 110.0, description: "Bife + entrañas + 1/4 pollo al cilindro + 2 palos de anticucho + 2 chorizos + papas y ensalada (arroz opcional).", subgroup: "Parrillas para compartir" },
     { id: "parrillas-anticuchos-porcion-brocheta", name: "Porción Brocheta", price: 20.0, description: "3 palos, guarnición, choclo y crema", subgroup: "Anticuchos y Parrilla" },
     { id: "parrillas-anticuchos-mixto", name: "Anticucho mixto", price: 22, description: "2 palos + choncholí + pancita + mollejas + corazón" },
     { id: "parrillas-anticuchos-porcion-pancita", name: "Porción Pancita", price: 18.0, subgroup: "Anticuchos y Parrilla" },
@@ -95,6 +97,9 @@ export const catalog = {
     { id: "parrillas-anticuchos-costillas-bbq", name: "Costillas BBQ", price: 30, description: "Incluye chaufa y papas fritas" },
     { id: "parrillas-anticuchos-1-4-pollo-al-cilindro", name: "1/4 pollo al cilindro", price: 20, description: "Con papas y guarnición opcional" },
     { id: "cilindro-pollo-entero", name: "1 pollo al cilindro", price: 70 },
+  ],
+  "adicionales-parrilla": [
+    { id: "adicionales-parrilla-chorizo-parrillero", name: "Chorizo parrillero", price: 7.0 },
   ],
   "caldos": [
     { id: "caldos-caldo-de-gallina-con-presa", name: "Caldo de Gallina con presa", price: 15.0 },
@@ -130,8 +135,8 @@ export const catalog = {
     { id: "adicionales-tocino", name: "Tocino", price: 2.5 },
     { id: "adicionales-hot-dog", name: "Hot Dog", price: 2.0 },
     { id: "adicionales-platano", name: "Plátano", price: 2.0 },
-    { id: "adicionales-chorizo", name: "Chorizo", price: 3.0 },
+    { id: "adicionales-chorizo", name: "Chorizo", price: 3.5 },
     { id: "adicionales-arroz", name: "Arroz", price: 4.0 },
-    { id: "adicionales-papas", name: "Papas", price: 7.0 },
+    { id: "adicionales-papas", name: "Papas", price: null },
   ],
 } as const;

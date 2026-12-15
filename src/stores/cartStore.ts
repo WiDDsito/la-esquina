@@ -7,7 +7,7 @@ export type SelectedOption = {
   groupLabel: string;
   optionId: string;
   label: string;
-  priceDelta: number;
+  priceDelta: number | null;
 };
 export type OrderMeta = {
   customerName: string;
@@ -52,7 +52,11 @@ export const $total = computed($cartItems, (items) => {
   const prices = items.flatMap(({ unitPrice, quantity }) => unitPrice === null ? [] : [Math.round(unitPrice * 100) * quantity]);
   return prices.length ? prices.reduce((total, price) => total + price, 0) / 100 : null;
 });
-export const $hasQuotes = computed($cartItems, (items) => items.some(({ unitPrice }) => unitPrice === null));
+export function hasQuotedPrice(item: CartItem) {
+  return item.unitPrice === null || item.selections.some(({ priceDelta }) => priceDelta === null);
+}
+
+export const $hasQuotes = computed($cartItems, (items) => items.some(hasQuotedPrice));
 export const $count = computed($cartItems, (items) => items.reduce((count, { quantity }) => count + quantity, 0));
 
 function createLineId(usedIds: ReadonlySet<string>) {
@@ -67,7 +71,7 @@ function createLineId(usedIds: ReadonlySet<string>) {
 function makeSnapshot(item: Omit<CartDraft, 'unitPrice'>): CartDraft {
   const unitPrice = item.basePrice === null ? null : (
     Math.round(item.basePrice * 100) +
-    item.selections.reduce((sum, { priceDelta }) => sum + Math.round(priceDelta * 100), 0)
+    item.selections.reduce((sum, { priceDelta }) => priceDelta === null ? sum : sum + Math.round(priceDelta * 100), 0)
   ) / 100;
   return { ...item, unitPrice };
 }
@@ -116,7 +120,8 @@ function isPrice(value: unknown): value is number {
 
 function isSelection(value: unknown): value is SelectedOption {
   return isRecord(value) && typeof value.groupId === 'string' && typeof value.groupLabel === 'string' &&
-    typeof value.optionId === 'string' && typeof value.label === 'string' && isPrice(value.priceDelta);
+    typeof value.optionId === 'string' && typeof value.label === 'string' &&
+    (value.priceDelta === null || isPrice(value.priceDelta));
 }
 
 function restoreItem(item: unknown, legacy: boolean): CartDraft | null {
@@ -129,7 +134,19 @@ function restoreItem(item: unknown, legacy: boolean): CartDraft | null {
     if (typeof item.name !== 'string' || (item.basePrice !== null && !isPrice(item.basePrice)) ||
       !Array.isArray(item.selections) || !item.selections.every(isSelection)) return null;
     const unique = new Map(item.selections.map((option) => [JSON.stringify([option.groupId, option.optionId]), option]));
-    return makeSnapshot({ productId, quantity, note, name: item.name, basePrice: item.basePrice, selections: [...unique.values()] });
+    const selections = [...unique.values()].map((option) =>
+      option.groupId === extrasGroupId && productsById.get(option.optionId)?.price === null
+        ? { ...option, priceDelta: null }
+        : option,
+    );
+    if (productId === 'enchiladas-clasica' && !selections.some(({ groupId }) => groupId === 'proteina')) {
+      selections.unshift({
+        groupId: 'proteina', groupLabel: 'Elige 1 proteína', optionId: 'deshilachado',
+        label: 'Pollo deshilachado', priceDelta: 0,
+      });
+    }
+    const basePrice = productsById.get(productId)?.price === null ? null : item.basePrice;
+    return makeSnapshot({ productId, quantity, note, name: item.name, basePrice, selections });
   }
 
   const product = productsById.get(productId);
@@ -145,6 +162,7 @@ function restoreItem(item: unknown, legacy: boolean): CartDraft | null {
   }
   // Antes, los tequeños eran de queso y algunas parrillas no tenían selector.
   if (product.categoryId === 'tequenos') selectedOptions.relleno ??= ['queso'];
+  if (productId === 'enchiladas-clasica') selectedOptions.proteina ??= ['deshilachado'];
   if ((product.categoryId === 'pollo-parrilla' || product.categoryId === 'parrillas-anticuchos') &&
     product.optionGroups?.some(({ id }) => id === 'papas')) {
     selectedOptions.papas ??= ['fritas'];

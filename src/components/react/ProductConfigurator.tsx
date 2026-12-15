@@ -162,7 +162,10 @@ export function ProductConfigurator({ product, item, onSaved }: {
                   checked={selected[extrasGroupId]?.includes(extra.id) ?? false}
                   onChange={(event) => updateChoice(extrasGroupId, extra.id, false, event.currentTarget.checked)}
                 />
-                <span>{extra.name}</span><span className="price">+ {soles(extra.price)}</span>
+                <span>{extra.name}</span>
+                <span className={extra.price === null ? 'price option-quote' : 'price'}>
+                  {extra.price === null ? 'Precio a consultar' : `+ ${soles(extra.price)}`}
+                </span>
               </label>
             ))}
           </div>

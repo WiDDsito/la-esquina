@@ -1,8 +1,9 @@
 import { business } from '../data/business';
 import { orderName, selectedOptionLabels, soles, type Product } from '../data/menu';
-import type { CartItem, OrderMeta, SelectedOption, SelectedOptions } from '../stores/cartStore';
+import { hasQuotedPrice, type CartItem, type OrderMeta, type SelectedOption, type SelectedOptions } from '../stores/cartStore';
 
 export function formatSelection({ label, priceDelta }: SelectedOption) {
+  if (priceDelta === null) return `${label} (precio a consultar)`;
   if (priceDelta === 0) return label;
   const sign = priceDelta > 0 ? '+' : '−';
   return `${label} (${sign}${soles(Math.abs(priceDelta))})`;
@@ -36,7 +37,7 @@ export function makeWhatsAppUrl(items: CartItem[], meta: OrderMeta, total: numbe
     if (!item.selections.length && !item.note && item.unitPrice !== null) lines.push('   • Sin extras');
   }
 
-  const hasQuotes = items.some(({ unitPrice }) => unitPrice === null);
+  const hasQuotes = items.some(hasQuotedPrice);
   if (total !== null) {
     const label = hasQuotes ? 'Subtotal referencial (sin productos por consultar)' : 'Total de productos';
     lines.push('', `${label}: ${soles(total)}`);

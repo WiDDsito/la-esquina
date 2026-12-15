@@ -3,7 +3,7 @@ import { catalog } from './catalog';
 export type CategoryId = keyof typeof catalog;
 
 export const menuGroups = [
-  { id: 'broaster-y-carta', name: 'Broaster y Carta' },
+  { id: 'broaster-y-carta', name: 'Broaster' },
   { id: 'parrillas-y-cilindro', name: 'Parrillas y Cilindro' },
 ] as const;
 export type MenuGroupId = typeof menuGroups[number]['id'];

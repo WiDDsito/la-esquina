@@ -87,8 +87,6 @@ export const catalog = {
     { id: "parrillas-anticuchos-porcion-mollejas", name: "Porción Mollejas", price: 18.0, subgroup: "Anticuchos y Parrilla" },
     { id: "parrillas-anticuchos-choclo", name: "Choclo", price: 5.0, subgroup: "Guarniciones" },
     { id: "parrillas-anticuchos-porcion-de-papas", name: "Porción de Papas", price: 5.0, subgroup: "Guarniciones" },
-    { id: "parrillas-anticuchos-papas-fritas-pequenas", name: "Papas Fritas Pequeñas", price: 7.0, subgroup: "Guarniciones" },
-    { id: "parrillas-anticuchos-papas-fritas-grandes", name: "Papas Fritas Grandes", price: 13.0, subgroup: "Guarniciones" },
     { id: "parrillas-anticuchos-arroz", name: "Arroz", price: 5.0, subgroup: "Guarniciones" },
   ],
   "cilindro": [
@@ -108,16 +106,11 @@ export const catalog = {
   "platos-carta": [
     { id: "platos-carta-chaufa-de-pollo", name: "Chaufa de pollo", price: 16 },
     { id: "platos-carta-chaufa-de-carne", name: "Chaufa de carne", price: 17 },
-    { id: "platos-carta-aeropuerto-de-pollo", name: "Aeropuerto de Pollo", price: 18.0 },
     { id: "platos-carta-lomo-saltado", name: "Lomo saltado", price: 17 },
     { id: "platos-carta-pollo-saltado", name: "Pollo saltado", price: 16 },
     { id: "platos-carta-tallarin-de-carne", name: "Tallarín de carne", price: 17 },
     { id: "platos-carta-tallarin-de-pollo", name: "Tallarín de pollo", price: 16 },
-    { id: "platos-carta-chuleta-de-chancho", name: "Chuleta de Chancho", price: 16.0 },
-    { id: "platos-carta-churrasco", name: "Churrasco", price: 16.0 },
     { id: "platos-carta-chicharron-de-pollo", name: "Chicharrón de pollo", price: 18 },
-    { id: "platos-carta-filete-a-la-plancha", name: "Filete a la Plancha", price: 16.0 },
-    { id: "platos-carta-suprema", name: "Suprema", price: 15.0 },
   ],
   "bebidas": [
     { id: "bebidas-chicha-1-lt", name: "Chicha 1 Lt", price: 8.0 },

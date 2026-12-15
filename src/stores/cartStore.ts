@@ -129,6 +129,9 @@ function restoreItem(item: unknown, legacy: boolean): CartDraft | null {
     !Number.isSafeInteger(item.quantity) || item.quantity < 1) return null;
 
   const { productId, quantity } = item;
+  const product = productsById.get(productId);
+  if (!product) return null;
+
   const note = typeof item.note === 'string' ? item.note.trim().slice(0, 160) : '';
   if (!legacy) {
     if (typeof item.name !== 'string' || (item.basePrice !== null && !isPrice(item.basePrice)) ||
@@ -145,12 +148,10 @@ function restoreItem(item: unknown, legacy: boolean): CartDraft | null {
         label: 'Pollo deshilachado', priceDelta: 0,
       });
     }
-    const basePrice = productsById.get(productId)?.price === null ? null : item.basePrice;
+    const basePrice = product.price === null ? null : item.basePrice;
     return makeSnapshot({ productId, quantity, note, name: item.name, basePrice, selections });
   }
 
-  const product = productsById.get(productId);
-  if (!product) return null;
   const selectedOptions: SelectedOptions = {};
   if (isRecord(item.selectedOptions)) {
     for (const [groupId, ids] of Object.entries(item.selectedOptions)) {

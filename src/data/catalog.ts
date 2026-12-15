@@ -55,8 +55,8 @@ export const catalog = {
     { id: "alitas-6-piezas", name: "6 piezas", price: 20.0 },
     { id: "alitas-8-piezas", name: "8 piezas", price: 25.0 },
     { id: "alitas-12-piezas", name: "12 piezas", price: 35.0 },
-    { id: "alitas-16-piezas", name: "16 piezas", price: 40.0 },
-    { id: "alitas-20-piezas", name: "20 piezas", price: 50.0 },
+    { id: "alitas-16-piezas", name: "16 piezas", price: 45.0 },
+    { id: "alitas-20-piezas", name: "20 piezas", price: 55.0 },
   ],
   "tequenos": [
     { id: "tequenos-media-docena", name: "Media docena", price: 8.0 },

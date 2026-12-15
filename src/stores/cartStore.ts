@@ -55,7 +55,7 @@ export const $total = computed($cartItems, (items) => {
 export const $hasQuotes = computed($cartItems, (items) => items.some(({ unitPrice }) => unitPrice === null));
 export const $count = computed($cartItems, (items) => items.reduce((count, { quantity }) => count + quantity, 0));
 
-export function createLineId(usedIds: ReadonlySet<string>) {
+function createLineId(usedIds: ReadonlySet<string>) {
   let lineId: string;
   do {
     lineId = globalThis.crypto?.randomUUID?.() ??
@@ -207,17 +207,18 @@ export function initializeCart() {
   });
 }
 
-export function addCartDrafts(drafts: readonly (CartDraft & { lineId?: string })[]) {
-  if (drafts.length === 0) return;
+export function addCartDrafts(drafts: readonly CartDraft[]) {
+  if (drafts.length === 0) return [];
   initializeCart();
   const items = $cartItems.get();
   const usedIds = new Set(items.map(({ lineId }) => lineId));
   const added = drafts.map((draft) => {
-    const lineId = draft.lineId && !usedIds.has(draft.lineId) ? draft.lineId : createLineId(usedIds);
+    const lineId = createLineId(usedIds);
     usedIds.add(lineId);
     return { ...draft, lineId };
   });
   $cartItems.set([...items, ...added]);
+  return added;
 }
 
 export function addToCart(input: CartInput) {

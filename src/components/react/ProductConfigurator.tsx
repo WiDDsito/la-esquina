@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { useStore } from '@nanostores/react';
 import { additionals, orderName, soles, type Product } from '../../data/menu';
-import { addCartDrafts, createLineId, editCartItem, extrasGroupId, makeCartDraft, type CartItem, type SelectedOptions } from '../../stores/cartStore';
+import { $cartItems, addCartDrafts, editCartItem, extrasGroupId, makeCartDraft, removeCartItem, type CartItem, type SelectedOptions } from '../../stores/cartStore';
 import { formatSelection, makePriceInquiryUrl } from '../../utils/whatsapp';
 import { QuantityControl } from './QuantityControl';
 
@@ -19,12 +20,23 @@ export function ProductConfigurator({ product, item, onSaved }: {
   const [quantity, setQuantity] = useState(item?.quantity ?? 1);
   const [note, setNote] = useState(item?.note ?? '');
   const [saveError, setSaveError] = useState(false);
-  const [addedSelections, setAddedSelections] = useState<CartItem[]>([]);
+  const [confirmFinish, setConfirmFinish] = useState(false);
+  const cartItems = useStore($cartItems);
+  const addedSelections = cartItems.filter(({ productId }) => productId === product.id);
   const [editingLineId, setEditingLineId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const form = useRef<HTMLFormElement>(null);
   const focusSelection = useRef<string | null>(null);
+  const continueEditingButton = useRef<HTMLButtonElement>(null);
   const editingIndex = addedSelections.findIndex(({ lineId }) => lineId === editingLineId);
+  const editing = item ?? addedSelections[editingIndex];
+  const originalOptions = optionsFrom(editing);
+  const hasUnsavedChanges = quantity !== (editing?.quantity ?? 1) || note.trim() !== (editing?.note ?? '') ||
+    Object.keys({ ...originalOptions, ...selected }).some((groupId) => {
+      const original = originalOptions[groupId] ?? [];
+      const current = selected[groupId] ?? [];
+      return original.length !== current.length || current.some((id) => !original.includes(id));
+    });
   const groups = product.optionGroups ?? [];
   const input = { productId: product.id, quantity, selectedOptions: selected, note };
   const draft = makeCartDraft(input);
@@ -32,9 +44,13 @@ export function ProductConfigurator({ product, item, onSaved }: {
 
   useEffect(() => {
     if (focusSelection.current === null) return;
-    document.getElementById(`draft-${focusSelection.current}`)?.focus();
+    document.getElementById(`selection-${focusSelection.current}`)?.focus();
     focusSelection.current = null;
-  }, [addedSelections]);
+  }, [cartItems]);
+
+  useEffect(() => {
+    if (confirmFinish) continueEditingButton.current?.focus();
+  }, [confirmFinish]);
 
   function updateChoice(groupId: string, choiceId: string, single: boolean, checked: boolean) {
     setSelected((state) => {
@@ -50,6 +66,8 @@ export function ProductConfigurator({ product, item, onSaved }: {
     setQuantity(selection?.quantity ?? 1);
     setNote(selection?.note ?? '');
     setEditingLineId(selection?.lineId ?? null);
+    setSaveError(false);
+    setConfirmFinish(false);
     if (focusField) form.current?.querySelector('input')?.focus();
   }
 
@@ -64,22 +82,22 @@ export function ProductConfigurator({ product, item, onSaved }: {
     }
 
     if (editingLineId !== null) {
+      if (!editCartItem(editingLineId, input)) {
+        setSaveError(true);
+        return;
+      }
       focusSelection.current = editingLineId;
-      setAddedSelections((current) => current.map((selection) =>
-        selection.lineId === editingLineId ? { ...draft, lineId: editingLineId } : selection,
-      ));
       setAnnouncement(`Selección ${editingIndex + 1} actualizada.`);
     } else {
-      const lineId = createLineId(new Set(addedSelections.map((selection) => selection.lineId)));
-      focusSelection.current = lineId;
-      setAddedSelections((current) => [...current, { ...draft, lineId }]);
-      setAnnouncement(`Selección ${addedSelections.length + 1} agregada.`);
+      const [added] = addCartDrafts([draft]);
+      focusSelection.current = added.lineId;
+      setAnnouncement(`Selección ${addedSelections.length + 1} agregada al pedido.`);
     }
     loadSelection(undefined, false);
   }
 
   function removeSelection(lineId: string) {
-    setAddedSelections((current) => current.filter((selection) => selection.lineId !== lineId));
+    removeCartItem(lineId);
     if (lineId === editingLineId) loadSelection();
     else form.current?.querySelector('input')?.focus();
     const index = addedSelections.findIndex((selection) => selection.lineId === lineId);
@@ -87,21 +105,28 @@ export function ProductConfigurator({ product, item, onSaved }: {
   }
 
   function finalize() {
-    if (addedSelections.length === 0 || editingLineId !== null) return;
-    addCartDrafts(addedSelections);
-    onSaved();
+    if (hasUnsavedChanges) setConfirmFinish(true);
+    else onSaved();
+  }
+
+  function continueEditing() {
+    setConfirmFinish(false);
+    form.current?.querySelector('input')?.focus();
   }
 
   const quantityControl = (
     <QuantityControl name={orderName(product)} quantity={quantity}
-      onChange={(delta) => setQuantity((current) => Number.isSafeInteger(current + delta) ? current + delta : current)} />
+      onChange={(delta) => {
+        setConfirmFinish(false);
+        setQuantity((current) => Number.isSafeInteger(current + delta) ? current + delta : current);
+      }} />
   );
 
   return (
-    <form ref={form} onSubmit={submit} className="drawer-form">
-      {editingIndex >= 0 && (
+    <form ref={form} onSubmit={submit} onChange={() => setConfirmFinish(false)} className="drawer-form">
+      {editingLineId !== null && (
         <div className="selection-edit">
-          <p>Editando selección #{editingIndex + 1}</p>
+          <p>{editing ? `Editando selección #${editingIndex + 1}` : 'Esta selección ya no está en el pedido.'}</p>
           <button type="button" onClick={() => loadSelection()}>Cancelar edición</button>
         </div>
       )}
@@ -174,7 +199,7 @@ export function ProductConfigurator({ product, item, onSaved }: {
               <h3 id="added-selections-title">Selecciones agregadas ({addedSelections.length})</h3>
               <ol className="cart-list" role="list">
                 {addedSelections.map((selection, index) => (
-                  <li key={selection.lineId} id={`draft-${selection.lineId}`} className="cart-item" tabIndex={-1}>
+                  <li key={selection.lineId} id={`selection-${selection.lineId}`} className="cart-item" tabIndex={-1}>
                     <div>
                       <div className="cart-item-heading">
                         <strong>#{index + 1} · {selection.quantity} {selection.quantity === 1 ? 'unidad' : 'unidades'}</strong>
@@ -193,12 +218,26 @@ export function ProductConfigurator({ product, item, onSaved }: {
             </section>
           )}
           <div className="drawer-action selection-actions">
-            <button className="button button-outline" type="submit" disabled={!draft}>
-              {editingLineId === null ? 'Agregar selección' : 'Guardar selección'}
-            </button>
-            <button className="button button-primary" type="button" disabled={addedSelections.length === 0 || editingLineId !== null} onClick={finalize}>
-              Finalizar pedido{addedSelections.length > 0 ? ` (${addedSelections.length})` : ''}
-            </button>
+            {confirmFinish && (
+              <p className="selection-warning" role="alert">
+                Tienes cambios sin guardar en el formulario.
+              </p>
+            )}
+            {confirmFinish ? (
+              <>
+                <button className="button button-outline" type="button" onClick={onSaved}>Descartar y finalizar</button>
+                <button ref={continueEditingButton} className="button button-primary" type="button" onClick={continueEditing}>Seguir editando</button>
+              </>
+            ) : (
+              <>
+                <button className="button button-outline" type="submit" disabled={!draft}>
+                  {editingLineId === null ? 'Agregar selección' : 'Guardar selección'}
+                </button>
+                <button className="button button-primary" type="button" disabled={addedSelections.length === 0 && !hasUnsavedChanges} onClick={finalize}>
+                  Finalizar pedido{addedSelections.length > 0 ? ` (${addedSelections.length})` : ''}
+                </button>
+              </>
+            )}
           </div>
         </>
       )}
